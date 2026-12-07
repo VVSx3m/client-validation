@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Проверки на стороне клиента</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background-color: #f4f4f4; 
+            display: flex; 
+            justify-content: center; 
+        }
+        .container { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 8px; 
+            width: 100%; 
+            max-width: 450px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+        }
+        h2 { text-align: center; color: #333; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        input[type="text"] { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            font-size: 16px;
+        }
+        input[type="checkbox"] {
+            margin-right: 8px;
+            transform: scale(1.2);
+        }
+        .field-validation-error { 
+            color: #dc3545; 
+            font-size: 13px; 
+            margin-top: 5px; 
+            display: none; 
+        }
+        .input-validation-error {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+        }
+        button { 
+            width: 100%;
+            padding: 12px; 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover { background: #0056b3; }
+        .success-msg {
+            color: #28a745;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Создание профиля</h2>
+        <p style="text-align: center; color: #777; font-size: 14px;">Имитация ASP.NET MVC + jQuery Validation</p>
+
+        <form id="profileForm">
+            <!-- Имитация атрибута StringLengthRange -->
+            <div class="form-group">
+                <label for="username">Имя пользователя (от 3 до 10 символов):</label>
+                <input type="text" id="username" name="username" 
+                       data-val="true" 
+                       data-val-length-min="3" 
+                       data-val-length-max="10">
+                <div class="field-validation-error" id="usernameError">
+                    Длина имени должна быть от 3 до 10 символов.
+                </div>
+            </div>
+
+            <!-- Имитация атрибута Equal (для checkbox) -->
+            <div class="form-group">
+                <label style="font-weight: normal; cursor: pointer;">
+                    <input type="checkbox" id="agree" name="agree"
+                           data-val="true" 
+                           data-val-equal-valuetocompare="True">
+                    Я согласен с условиями (EULA)
+                </label>
+                <div class="field-validation-error" id="agreeError">
+                    Вы должны согласиться с условиями.
+                </div>
+            </div>
+
+            <button type="submit">Отправить</button>
+            <div class="success-msg" id="successMsg">Все проверки пройдены успешно!</div>
+        </form>
+    </div>
+
+    <!-- JavaScript, имитирующий логику из методички -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var form = document.getElementById("profileForm");
+            var username = document.getElementById("username");
+            var agree = document.getElementById("agree");
+            var usernameError = document.getElementById("usernameError");
+            var agreeError = document.getElementById("agreeError");
+            var successMsg = document.getElementById("successMsg");
+
+            // Функция проверки одного поля (аналог jQuery.validator)
+            function validateField(input, errorElement, isValidCallback) {
+                if (!isValidCallback(input)) {
+                    errorElement.style.display = "block";
+                    input.classList.add("input-validation-error");
+                    return false;
+                } else {
+                    errorElement.style.display = "none";
+                    input.classList.remove("input-validation-error");
+                    return true;
+                }
+            }
+
+            // Проверка при отправке формы
+            form.addEventListener("submit", function (event) {
+                event.preventDefault(); // Блокируем реальную отправку
+                successMsg.style.display = "none";
+
+                // 1. Проверка длины строки (имитация StringLengthRange)
+                var isNameValid = validateField(username, usernameError, function(el) {
+                    var val = el.value.trim();
+                    var min = parseInt(el.getAttribute("data-val-length-min"));
+                    var max = parseInt(el.getAttribute("data-val-length-max"));
+                    return val.length >= min && val.length <= max;
+                });
+
+                // 2. Проверка галочки (имитация Equal)
+                var isAgreeValid = validateField(agree, agreeError, function(el) {
+                    // В методичке сравнивается значение с "True"
+                    var compareValue = el.getAttribute("data-val-equal-valuetocompare").toLowerCase();
+                    var currentValue = String(el.checked).toLowerCase();
+                    return currentValue === compareValue;
+                });
+
+                // Если обе проверки пройдены
+                if (isNameValid && isAgreeValid) {
+                    successMsg.style.display = "block";
+                }
+            });
+
+            // Добавляем динамическую проверку при вводе (как в jQuery Validation)
+            username.addEventListener("input", function() {
+                validateField(username, usernameError, function(el) {
+                    var val = el.value.trim();
+                    return val.length >= 3 && val.length <= 10;
+                });
+            });
+
+            agree.addEventListener("change", function() {
+                validateField(agree, agreeError, function(el) {
+                    return el.checked === true;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
